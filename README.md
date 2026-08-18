@@ -41,6 +41,7 @@ O ficheiro em `dist/` é autocontido — abre por duplo clique, sem servidor e s
 ```bash
 npm test         # teoria musical, em Node
 npm run test:e2e # percorre todos os módulos num browser e falha com qualquer erro de JS
+                 # (uma vez, antes da primeira execução: npx playwright install chromium)
 ```
 
 Regra do projeto: qualquer afirmação teórica que o app faça no ecrã tem de ter um teste em

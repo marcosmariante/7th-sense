@@ -8,7 +8,15 @@ import { chromium } from 'playwright';
 const url = 'file://' + new URL('../dist/7th-sense.html', import.meta.url).pathname;
 const exe = process.env.CHROMIUM_PATH;
 
-const browser = await chromium.launch(exe ? { executablePath: exe, args: ['--no-sandbox'] } : {});
+let browser;
+try {
+  browser = await chromium.launch(exe ? { executablePath: exe, args: ['--no-sandbox'] } : {});
+} catch (e) {
+  console.error('Não foi possível arrancar o Chromium.\n' +
+    'Instala-o uma vez com:  npx playwright install chromium\n' +
+    'Ou aponta para um binário existente com a variável CHROMIUM_PATH.\n');
+  throw e;
+}
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const errs = [];
 page.on('pageerror', e => errs.push('PAGEERROR: ' + e.message));
