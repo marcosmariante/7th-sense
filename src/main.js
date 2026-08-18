@@ -19,10 +19,16 @@ import motivo       from './modules/08-motivo.js';
 import treino       from './modules/09-treino.js';
 import gravidade    from './modules/10-gravidade.js';
 import harmonografo from './modules/11-harmonografo.js';
+import caminhos     from './modules/12-caminhos.js';
+import helice       from './modules/13-helice.js';
+import fita         from './modules/14-fita.js';
 
 export const MODULES = [
-  mapa, intervalos, modos, acordes, tonnetz, metrica,
-  funcao, melodia, motivo, gravidade, harmonografo, treino
+  mapa, intervalos, modos,
+  acordes, tonnetz, fita,
+  metrica, harmonografo, funcao,
+  melodia, caminhos, gravidade,
+  helice, motivo, treino
 ];
 
 const nav = document.getElementById('nav');

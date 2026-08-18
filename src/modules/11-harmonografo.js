@@ -22,7 +22,7 @@ const METERS = {
 
 export default {
   id: 'harmonografo',
-  nav: '10 · Harmonógrafo',
+  nav: '7 · Harmonógrafo',
   title: 'O harmonógrafo do compasso',
   sub: 'Cada métrica tem uma assinatura visual — e ela é literalmente a razão entre os pulsos.',
   build(r) {

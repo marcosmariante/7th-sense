@@ -85,3 +85,80 @@ test('campo harmónico transposto: G7 tem F como nota do acorde e C a evitar', (
   assert.ok(f.av.includes(0));   // C = 11ª natural, a evitar
   assert.ok(f.ct.includes(11));  // B = 3ª
 });
+
+/* ---------- Fase B ---------- */
+import { buildRoutes, nextInSet, voiceLead, rootPositionVoicing, totalMotion, nearestPitch }
+  from '../src/core/theory.js';
+
+const MAIOR = [0, 2, 4, 5, 7, 9, 11];
+const CMAJ7 = [0, 4, 7, 11];
+
+test('toda a rota começa na partida e termina no alvo', () => {
+  for (const [de, para] of [[60, 67], [67, 60], [60, 61], [55, 72], [72, 55]]) {
+    const rotas = buildRoutes(de, para, MAIOR, CMAJ7);
+    assert.ok(rotas.length >= 7, `poucas rotas para ${de}->${para}: ${rotas.length}`);
+    rotas.forEach(r => {
+      assert.equal(r.path[0], de, `${r.id} não começa em ${de}`);
+      assert.equal(r.path.at(-1), para, `${r.id} não termina em ${para}`);
+      assert.ok(r.path.every(Number.isFinite), `${r.id} tem alturas inválidas`);
+      assert.ok(r.path.length <= 40, `${r.id} demasiado longa`);
+    });
+  }
+});
+
+test('a rota cromática move-se sempre por um semitom', () => {
+  const rota = buildRoutes(60, 67, MAIOR, CMAJ7).find(r => r.id === 'cromatica');
+  for (let i = 1; i < rota.path.length; i++)
+    assert.equal(Math.abs(rota.path[i] - rota.path[i - 1]), 1);
+});
+
+test('a rota escalar usa apenas notas do modo', () => {
+  const rota = buildRoutes(60, 71, MAIOR, CMAJ7).find(r => r.id === 'escalar');
+  rota.path.forEach(m => assert.ok(MAIOR.includes(((m % 12) + 12) % 12), `${m} fora da escala`));
+});
+
+test('o cerco toca acima e abaixo antes do alvo', () => {
+  const rota = buildRoutes(60, 67, MAIOR, CMAJ7).find(r => r.id === 'cerco');
+  assert.deepEqual(rota.path.slice(-3), [68, 66, 67]);
+});
+
+test('nextInSet salta para a próxima nota do conjunto', () => {
+  assert.equal(nextInSet(60, 1, [0, 4, 7]), 64);
+  assert.equal(nextInSet(60, -1, [0, 4, 7]), 55);
+  assert.equal(nextInSet(64, 1, [0, 4, 7]), 67);
+});
+
+test('nearestPitch devolve a oitava mais próxima da referência', () => {
+  assert.equal(nearestPitch(0, 60), 60);
+  assert.equal(nearestPitch(0, 65), 60);
+  assert.equal(nearestPitch(0, 68), 72);
+  assert.equal(nearestPitch(11, 60), 59);
+});
+
+test('voiceLead move menos que a posição fundamental', () => {
+  const progs = [
+    [[2, 5, 9, 0], [7, 11, 2, 5], [0, 4, 7, 11]],
+    [[0, 4, 7, 11], [9, 0, 4, 7], [2, 5, 9, 0], [7, 11, 2, 5]],
+    [[4, 8, 11, 2], [9, 1, 4, 7], [2, 6, 9, 0], [7, 11, 2, 5], [0, 4, 7, 11]]
+  ];
+  progs.forEach(p => {
+    const a = totalMotion(voiceLead(p)), b = totalMotion(rootPositionVoicing(p));
+    assert.ok(a < b, `condução (${a}) devia mover menos que posição fundamental (${b})`);
+  });
+});
+
+test('voiceLead preserva as classes de altura de cada acorde', () => {
+  const prog = [[2, 5, 9, 0], [7, 11, 2, 5], [0, 4, 7, 11]];
+  voiceLead(prog).forEach((v, i) => {
+    const pcs = v.map(m => ((m % 12) + 12) % 12).sort((a, b) => a - b);
+    assert.deepEqual(pcs, prog[i].slice().sort((a, b) => a - b), `acorde ${i} alterado`);
+  });
+});
+
+test('voiceLead nunca move uma voz mais de 6 semitons por acorde', () => {
+  const prog = [[0, 4, 7, 11], [5, 8, 0, 3], [0, 4, 7, 11]];
+  const vs = voiceLead(prog);
+  for (let i = 1; i < vs.length; i++)
+    vs[i].forEach((m, v) => assert.ok(Math.abs(m - vs[i - 1][v]) <= 6,
+      `voz ${v} saltou ${Math.abs(m - vs[i - 1][v])} semitons`));
+});

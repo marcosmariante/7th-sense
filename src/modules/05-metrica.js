@@ -5,7 +5,7 @@ import {drawWheel,arp} from '../core/viz.js';
 
 export default {
   id: 'metrica',
-  nav: '5 · Métrica e subdivisão',
+  nav: '6 · Métrica e subdivisão',
   title: 'Compasso: pulso × divisão interna',
   sub: 'Onde 12/8 e 3/4 realmente se separam — e o que cada um faz com a frase.',
   build(r) {

@@ -35,7 +35,7 @@ const force = (x, f) => -(potential(x + 0.02, f) - potential(x - 0.02, f)) / 0.0
 
 export default {
   id: 'gravidade',
-  nav: '9 · Gravidade tonal',
+  nav: '11 · Gravidade tonal',
   title: 'O campo de gravidade tonal',
   sub: 'Resolver não é uma regra de estilo — é cair.',
   build(r) {

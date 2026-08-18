@@ -5,7 +5,7 @@ import {drawWheel,arp} from '../core/viz.js';
 
 export default {
   id: 'funcao',
-  nav: '6 · Harmonia funcional',
+  nav: '8 · Harmonia funcional',
   title: 'Tensão, resolução e engano',
   sub: 'As três funções, e os truques que adiam a chegada.',
   build(r) {

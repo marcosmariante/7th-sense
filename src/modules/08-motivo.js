@@ -5,7 +5,7 @@ import {drawWheel,arp} from '../core/viz.js';
 
 export default {
   id: 'motivo',
-  nav: '8 · Motivo e forma',
+  nav: '13 · Motivo e forma',
   title: 'Uma célula, seis transformações',
   sub: 'Como se escreve muito material a partir de quase nada.',
   build(r) {

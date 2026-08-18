@@ -70,11 +70,23 @@ depois de sair do módulo.
 - O AudioContext só arranca depois de um clique do utilizador. Nunca tocar som ao carregar.
 
 ## Estado e próximos passos
-- v1 (módulos 0–8 e 11) e Fase A (módulos 9 e 10 + motor de áudio novo) estão feitos.
+- **Feito:** v1 (todos os módulos base), Fase A (motor de áudio novo, gravidade tonal,
+  harmonógrafo) e Fase B (caminhos melódicos, hélice de alturas, fita de condução de vozes).
+  São 15 módulos.
 - O plano completo está em `docs/PLANO-V2.md`. **Ler antes de propor trabalho novo.**
-- Próximo trabalho previsto (Fase B): grafo de caminhos cromáticos, hélice de alturas, fita de
-  condução de vozes. Depois Fase C (i18n, móvel, acessibilidade, permalinks) e Fase D (gerador de
-  restrições, exportar MIDI, analisador de cifras).
+- **Próximo (Fase C):** internacionalização (PT-BR/PT-PT/EN — extrair strings para um objeto
+  único antes que o texto cresça mais), primeiro ecrã sem jargão, adaptação a telemóvel (toque em
+  vez de hover, alvos ≥44 px), acessibilidade (paleta segura para daltonismo,
+  `prefers-reduced-motion`, teclado, descrição textual de cada figura), permalinks com estado e
+  exportação da figura em PNG.
+- **Depois (Fase D):** gerador de restrições, caderneta de esboços, exportar MIDI, analisador de
+  cifras. **Fase E:** toro do Tonnetz em WebGL, modo atrator generativo, morfose de escalas.
+
+## Ordem dos módulos
+A ordem em `MODULES` (main.js) é pedagógica, não cronológica: os módulos da Fase B foram
+inseridos onde fazem sentido aprender, não no fim. Ao acrescentar um módulo, escolher a posição
+pelo mesmo critério e **renumerar os prefixos `nav` de todos os que vêm depois** — a numeração do
+menu vem da posição no array, mas o texto do prefixo é manual.
 
 ## Limites do âmbito
 Isto é um **instrumento de estudo com saída para MIDI**. Não é um LMS, não é um sequenciador, não

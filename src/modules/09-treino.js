@@ -5,7 +5,7 @@ import {drawWheel,arp} from '../core/viz.js';
 
 export default {
   id: 'treino',
-  nav: '11 · Treino de ouvido',
+  nav: '14 · Treino de ouvido',
   title: 'Treino',
   sub: 'Internalizar por jogo. Cinco minutos por dia batem uma hora por semana.',
   build(r) {
