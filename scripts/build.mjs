@@ -5,9 +5,11 @@
  */
 import { build } from 'esbuild';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 
+// fileURLToPath (e não .pathname) — em Windows, .pathname devolve "/C:/..." e quebra o fs.
 const root = new URL('..', import.meta.url);
-const p = f => new URL(f, root).pathname;
+const p = f => fileURLToPath(new URL(f, root));
 
 const out = await build({
   entryPoints: [p('src/main.js')],
