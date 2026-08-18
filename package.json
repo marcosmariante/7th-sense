@@ -1,0 +1,18 @@
+{
+  "name": "7th-sense",
+  "version": "2.0.0-alpha",
+  "private": true,
+  "type": "module",
+  "description": "Visualizador e escutador de conceitos de composição musical.",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:e2e": "node test/smoke.mjs",
+    "check": "npm run test && npm run build && npm run test:e2e"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "playwright": "^1.50.0"
+  }
+}
