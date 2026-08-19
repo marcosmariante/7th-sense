@@ -13,7 +13,7 @@ export default {
   <p>Um acorde é um subconjunto do círculo. Tríades maiores e menores são <b>triângulos escalenos</b> — assimétricos, logo têm orientação, logo têm raiz clara. O diminuto de 4 notas e o aumentado são <b>polígonos regulares</b>: perfeitamente simétricos, logo ambíguos — não sabes qual nota é a raiz, e é exatamente por isso que servem de pivô para modular para qualquer lugar.</p>
   <p>Regra prática que vale mais que decorar cifras: <b>simetria = ambiguidade = instabilidade útil</b>.</p>`));
   const c=el('div','card'); r.appendChild(c);
-  const cv=canvas(c,330);
+  const cv=canvas(c, 330, 'Roda cromática com o acorde selecionado desenhado como polígono inscrito.');
   const rw=el('div','row'); c.appendChild(rw);
   const rw2=el('div','row'); c.appendChild(rw2);
   const ro=el('div','readout'); c.appendChild(ro);

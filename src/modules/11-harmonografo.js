@@ -37,7 +37,7 @@ export default {
     percebe como "quase junto mas não bem".</p>`));
 
     const c = el('div', 'card'); r.appendChild(c);
-    const cv = canvas(c, 460);
+    const cv = canvas(c, 460, 'Curva de harmonógrafo gerada pela razão entre pulsos e subdivisões do compasso.');
     const rw = el('div', 'row'); c.appendChild(rw);
     const rw2 = el('div', 'row'); c.appendChild(rw2);
     const ro = el('div', 'readout'); c.appendChild(ro);

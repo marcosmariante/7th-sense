@@ -18,7 +18,7 @@ export default {
   </ul>
   <p>Repara: 3/4 e 6/8 têm o <i>mesmo número de colcheias</i> e sentem-se completamente diferentes. A diferença não é quantidade, é <b>agrupamento</b>. Tocar os dois alternadamente é a hemiola — o motor rítmico de metade da música brasileira e de todo o folclore ibérico.</p>`));
   const c=el('div','card'); r.appendChild(c);
-  const cv=canvas(c,320);
+  const cv=canvas(c, 320, 'Roda rítmica do compasso com os pulsos acentuados e um ponteiro a rodar.');
   const rw=el('div','row'); c.appendChild(rw);
   const rw2=el('div','row'); c.appendChild(rw2);
   const ro=el('div','readout'); c.appendChild(ro);

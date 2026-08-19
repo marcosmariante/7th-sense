@@ -15,7 +15,7 @@ export default {
 
   const c1=el('div','card'); r.appendChild(c1);
   c1.appendChild(el('h3',null,'A figura do intervalo'));
-  const lj=canvas(c1,300);
+  const lj=canvas(c1, 300, 'Figura de Lissajous do intervalo selecionado: razões simples fecham numa curva estável.');
   const ro1=el('div','readout'); 
   const row1=el('div','row'); c1.appendChild(row1); c1.appendChild(ro1);
   let sel=7;
@@ -49,7 +49,7 @@ export default {
 
   const c2=el('div','card'); r.appendChild(c2);
   c2.appendChild(el('h3',null,'A série harmônica de Dó'));
-  const hs=canvas(c2,220); const ro2=el('div','readout','Clica numa barra para ouvir o parcial.'); c2.appendChild(ro2);
+  const hs=canvas(c2, 220, 'Barras da série harmónica de Dó, dos parciais 1 a 16, com a nota aproximada de cada um.'); const ro2=el('div','readout','Clica numa barra para ouvir o parcial.'); c2.appendChild(ro2);
   const HN=16, root=36;
   const partialSemis = n => 12*Math.log2(n);
   function drawHS(hi){ const {w,h}=hs.fit(), x=hs.ctx; x.clearRect(0,0,w,h);

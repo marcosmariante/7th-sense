@@ -162,3 +162,71 @@ test('voiceLead nunca move uma voz mais de 6 semitons por acorde', () => {
     vs[i].forEach((m, v) => assert.ok(Math.abs(m - vs[i - 1][v]) <= 6,
       `voz ${v} saltou ${Math.abs(m - vs[i - 1][v])} semitons`));
 });
+
+/* ---------- Fase C: SM-2 e i18n ---------- */
+import { sm2, qualidade } from '../src/modules/09-treino.js';
+import { adapt, setLang, getLang, t } from '../src/core/i18n.js';
+
+test('SM-2: acertar aumenta o intervalo pela sequência 1, 6, I×EF', () => {
+  const agora = 0, DIA = 86400000;
+  let c = { ef: 2.5, reps: 0, intervalo: 0, prox: 0 };
+  c = sm2(c, 5, agora); assert.equal(c.intervalo, 1);
+  c = sm2(c, 5, agora); assert.equal(c.intervalo, 6);
+  c = sm2(c, 5, agora); assert.ok(c.intervalo > 6, 'terceiro intervalo devia crescer');
+  assert.equal(c.prox, agora + c.intervalo * DIA);
+});
+
+test('SM-2: falhar repõe o intervalo a um dia e baixa a facilidade', () => {
+  let c = { ef: 2.5, reps: 3, intervalo: 20, prox: 0 };
+  const antes = c.ef;
+  c = sm2(c, 2, 0);
+  assert.equal(c.intervalo, 1);
+  assert.equal(c.reps, 0);
+  assert.ok(c.ef < antes, 'a facilidade devia baixar');
+});
+
+test('SM-2: a facilidade nunca desce abaixo de 1.3', () => {
+  let c = { ef: 2.5, reps: 0, intervalo: 0, prox: 0 };
+  for (let i = 0; i < 30; i++) c = sm2(c, 0, 0);
+  assert.ok(c.ef >= 1.3, `ef=${c.ef}`);
+});
+
+test('SM-2: a qualidade premeia a resposta rápida', () => {
+  assert.equal(qualidade(true, 1000), 5);
+  assert.equal(qualidade(true, 4000), 4);
+  assert.equal(qualidade(true, 9000), 3);
+  assert.ok(qualidade(false, 1000) < 3);
+});
+
+test('SM-2: um item bem sabido afasta-se depressa, um mal sabido não', () => {
+  let bom = { ef: 2.5, reps: 0, intervalo: 0, prox: 0 };
+  let mau = { ef: 2.5, reps: 0, intervalo: 0, prox: 0 };
+  for (let i = 0; i < 6; i++) { bom = sm2(bom, 5, 0); mau = sm2(mau, i % 2 ? 5 : 2, 0); }
+  assert.ok(bom.intervalo > mau.intervalo * 3,
+    `bom=${bom.intervalo} mau=${mau.intervalo}`);
+});
+
+test('adaptação regional só actua em pt-BR e por palavra inteira', () => {
+  const original = 'No ecrã do telemóvel, a série harmónica e a tónica.';
+  setLang('pt-PT');
+  assert.equal(adapt(original), original);
+  setLang('pt-BR');
+  const br = adapt(original);
+  assert.ok(br.includes('tela') && br.includes('celular') && br.includes('harmônica') && br.includes('tônica'), br);
+  assert.ok(!br.includes('ecrã') && !br.includes('telemóvel'));
+  setLang('pt-PT');
+});
+
+test('adaptação preserva a maiúscula inicial', () => {
+  setLang('pt-BR');
+  assert.ok(adapt('Ecrã grande').startsWith('Tela'));
+  setLang('pt-PT');
+});
+
+test('t() devolve o fallback quando não há tradução', () => {
+  setLang('en');
+  assert.equal(t('nav.ritmo', 'x'), '8 · Rhythm');
+  assert.equal(t('chave.inexistente', 'reserva'), 'reserva');
+  setLang('pt-PT');
+  assert.equal(t('nav.ritmo', '8 · Ritmo'), '8 · Ritmo');
+});

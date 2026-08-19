@@ -24,7 +24,9 @@ const html = `<!DOCTYPE html>
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Visualizador e escutador de conceitos de composicao musical.">
 <title>7th Sense — visualizador de composição</title>
 <style>
 ${css}
@@ -32,9 +34,9 @@ ${css}
 </head>
 <body>
 <div id="wrap">
-  <aside id="side">
+  <aside id="side" aria-label="módulos">
     <div id="brand"><h1>7th Sense</h1><p>composição em formas e som</p></div>
-    <nav id="nav"></nav>
+    <nav id="nav" aria-label="lista de módulos"></nav>
   </aside>
   <main id="main"></main>
 </div>

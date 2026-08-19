@@ -5,7 +5,7 @@ import {drawWheel,arp} from '../core/viz.js';
 
 export default {
   id: 'motivo',
-  nav: '13 · Motivo e forma',
+  nav: '14 · Motivo e forma',
   title: 'Uma célula, seis transformações',
   sub: 'Como se escreve muito material a partir de quase nada.',
   build(r) {
@@ -13,7 +13,7 @@ export default {
   <p>A unidade de composição não é a melodia, é o <b>motivo</b>: uma célula de 2 a 6 notas com um perfil rítmico e um contorno reconhecíveis. Uma peça inteira costuma ser um motivo submetido a transformações — é assim que se consegue variedade sem perder identidade — um eixo de identidade com expressão variável por baixo.</p>
   <p>As transformações canónicas são poucas e todas audíveis. Ouve cada uma contra a original.</p>`));
   const c=el('div','card'); r.appendChild(c);
-  const cv=canvas(c,240);
+  const cv=canvas(c, 240, 'Contorno do motivo original sobreposto ao da transformação escolhida.');
   const rw=el('div','row'); c.appendChild(rw);
   const ro=el('div','readout'); c.appendChild(ro);
   const BASE={p:[0,5,4,2,0], d:[.5,.5,.5,.5,1]};

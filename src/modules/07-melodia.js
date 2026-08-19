@@ -5,7 +5,7 @@ import {drawWheel,arp} from '../core/viz.js';
 
 export default {
   id: 'melodia',
-  nav: '9 · Melodia sobre harmonia',
+  nav: '10 · Melodia sobre harmonia',
   title: 'Nota-alvo, tensão e nota a evitar',
   sub: 'A melodia não flutua sobre os acordes — ela negocia com eles.',
   build(r) {

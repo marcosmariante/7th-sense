@@ -5,7 +5,7 @@ import {drawWheel,arp} from '../core/viz.js';
 
 export default {
   id: 'funcao',
-  nav: '8 · Harmonia funcional',
+  nav: '9 · Harmonia funcional',
   title: 'Tensão, resolução e engano',
   sub: 'As três funções, e os truques que adiam a chegada.',
   build(r) {
@@ -13,7 +13,7 @@ export default {
   <p>Na tonalidade, cada acorde faz uma de três coisas: <b>repousa</b> (tônica: I, vi, iii), <b>afasta-se</b> (subdominante: IV, ii) ou <b>puxa de volta</b> (dominante: V, vii°). Uma progressão é uma narrativa dessas três funções — e a arte está em <i>quanto tempo</i> adias o retorno.</p>
   <p>Toda a expressividade harmônica de uma balada como "Send in the Clowns" vem de dois recursos: <b>dominantes secundárias</b> (transformar um acorde qualquer em V do acorde seguinte, criando micro-resoluções em cadeia) e <b>cadências enganadoras</b> (preparar a chegada e desviar). Ouve as progressões abaixo lado a lado.</p>`));
   const c=el('div','card'); r.appendChild(c);
-  const cv=canvas(c,320);
+  const cv=canvas(c, 320, 'Ciclo de quintas com a progressão selecionada marcada e ligada por uma trilha.');
   const rw=el('div','row'); c.appendChild(rw);
   const ro=el('div','readout'); c.appendChild(ro);
   const CIRC=[0,7,2,9,4,11,6,1,8,3,10,5]; // ciclo de quintas

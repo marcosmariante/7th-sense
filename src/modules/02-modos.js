@@ -14,7 +14,7 @@ export default {
   <p>Um <b>modo</b> não é uma escala nova: é o mesmo colar com outra conta declarada como tônica. Toda a diferença de cor vem de onde caem os dois meios-tons em relação a esse novo centro. Alterna abaixo entre as duas visões — vais ver o polígono <i>girar</i> ou <i>deformar</i> conforme fixas o colar ou a tônica.</p>`));
 
   const c=el('div','card'); r.appendChild(c);
-  const cv=canvas(c,340);
+  const cv=canvas(c, 340, 'Roda cromática de doze pontos com as notas da escala ligadas num polígono.');
   const rw=el('div','row'); c.appendChild(rw);
   const rw2=el('div','row'); c.appendChild(rw2);
   const ro=el('div','readout'); c.appendChild(ro);

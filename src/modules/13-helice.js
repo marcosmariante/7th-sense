@@ -1,6 +1,8 @@
 import { el, btn, canvas, loop, onCleanup } from '../core/dom.js';
 import { note, now, stopAll } from '../core/audio.js';
 import { PC, MODES, CH } from '../core/theory.js';
+import { criarMicrofone } from '../core/mic.js';
+import { REDUCED } from '../core/dom.js';
 
 /**
  * Hélice de alturas.
@@ -22,7 +24,7 @@ const LINHAS = {
 
 export default {
   id: 'helice',
-  nav: '12 · Hélice de alturas',
+  nav: '13 · Hélice de alturas',
   title: 'A hélice: altura e classe de altura ao mesmo tempo',
   sub: 'Uma volta por oitava. O que no círculo era ambíguo, aqui separa-se.',
   build(r) {
@@ -35,23 +37,46 @@ export default {
     espaço, com geometrias opostas.</p>`));
 
     const c = el('div', 'card'); r.appendChild(c);
-    const cv = canvas(c, 460);
+    const cv = canvas(c, 460, 'Hélice de alturas: uma volta por oitava, com a linha melódica desenhada sobre ela.');
     const rw = el('div', 'row'); c.appendChild(rw);
     const rw2 = el('div', 'row'); c.appendChild(rw2);
     const ro = el('div', 'readout'); c.appendChild(ro);
 
-    let key = 'ciclo de quintas', rot = -0.5, dragging = false, lastX = 0, auto = true, playIdx = -1;
+    let key = 'ciclo de quintas', rot = -0.5, dragging = false, lastX = 0, auto = !REDUCED, playIdx = -1;
+    const mic = criarMicrofone();
+    let micLigado = false, gravado = [], micErro = null;
     const bs = Object.keys(LINHAS).map(k => btn(k, () => { key = k; upd(); play(); }, k === key ? 'on' : ''));
     bs.forEach(b => rw.appendChild(b));
     rw2.appendChild(btn('▶ ouvir', () => play(), 'pri'));
-    const autoB = btn('rotação automática', () => { auto = !auto; autoB.classList.toggle('on', auto); }, 'on');
+    const autoB = btn('rotação automática', () => { auto = !auto; autoB.classList.toggle('on', auto); }, auto ? 'on' : '');
     rw2.appendChild(autoB);
+
+    // Microfone: em vez de um preset, a hélice desenha a linha que tu cantas ou tocas.
+    const micBtn = btn('🎤 desenhar o que eu cantar', async () => {
+      if (micLigado) { mic.desligar(); micLigado = false; micBtn.classList.remove('on');
+        micBtn.textContent = '🎤 desenhar o que eu cantar'; return; }
+      try { await mic.ligar(); micLigado = true; gravado = []; micErro = null;
+        micBtn.classList.add('on'); micBtn.textContent = '🎤 a gravar a tua linha'; }
+      catch (e) { micErro = 'sem acesso ao microfone — verifica a permissão do browser'; upd(); }
+    });
+    rw2.appendChild(micBtn);
+    rw2.appendChild(btn('limpar gravação', () => { gravado = []; upd(); }));
+    onCleanup(() => { if (micLigado) mic.desligar(); });
     rw2.appendChild(el('span', 'tag', 'arrasta para rodar'));
 
-    function seq() { return LINHAS[key].gen(); }
+    // Quando há linha gravada pelo microfone, é essa que se desenha; senão, o preset.
+    function seq() { return gravado.length > 1 ? gravado.map(v => Math.round(v)) : LINHAS[key].gen(); }
+    function seqCont() { return gravado.length > 1 ? gravado : LINHAS[key].gen(); }
     function upd() {
-      bs.forEach(b => b.classList.toggle('on', b.textContent === key));
+      bs.forEach(b => b.classList.toggle('on', b.textContent === key && gravado.length < 2));
       const s = seq();
+      if (micErro) { ro.innerHTML = `<span style="color:var(--hot)">${micErro}</span>`; return; }
+      if (gravado.length > 1) {
+        const lo = Math.min(...s), hi = Math.max(...s);
+        ro.innerHTML = `<b>a tua linha</b> — ${s.length} pontos · âmbito <b>${hi - lo} semitons</b>` +
+          ` (${((hi - lo) / 12).toFixed(1)} oitavas) · nota mais grave ${PC[((lo % 12) + 12) % 12]}, mais aguda ${PC[((hi % 12) + 12) % 12]}`;
+        return;
+      }
       ro.innerHTML = `<b>${key}</b> — ${s.length} notas · âmbito <b>${s[s.length - 1] - s[0]} semitons</b>` +
         ` (${((s[s.length - 1] - s[0]) / 12).toFixed(1)} oitavas) · ${s.map(m => PC[m % 12]).join(' ')}`;
     }
@@ -70,8 +95,18 @@ export default {
     cv.c.addEventListener('pointerup', () => { dragging = false; });
     upd();
 
+    let acumUpd = 0;
     loop(t => {
       if (auto && !dragging) rot += 0.004;
+      if (micLigado) {
+        const d = mic.ler();
+        if (d && d.hz > 0 && d.clareza > 0.9) {
+          const ult = gravado[gravado.length - 1];
+          if (ult == null || Math.abs(d.midiF - ult) > 0.12) gravado.push(d.midiF);
+          if (gravado.length > 260) gravado.shift();
+        }
+        if (t - acumUpd > 0.25) { acumUpd = t; upd(); }
+      }
       const { w, h } = cv.fit(), g = cv.ctx;
       g.clearRect(0, 0, w, h);
       const s = seq();

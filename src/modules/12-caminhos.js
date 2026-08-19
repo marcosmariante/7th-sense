@@ -20,7 +20,7 @@ const TARGET_CHORDS = [
 
 export default {
   id: 'caminhos',
-  nav: '10 · Caminhos melódicos',
+  nav: '11 · Caminhos melódicos',
   title: 'Como chegar a uma nota',
   sub: 'Entre duas notas há sempre mais do que um caminho — e a escolha é a frase.',
   build(r) {
@@ -34,7 +34,7 @@ export default {
     tempo. Clica numa rota para a ouvir isolada.</p>`));
 
     const c = el('div', 'card'); r.appendChild(c);
-    const cv = canvas(c, 380);
+    const cv = canvas(c, 380, 'Nove rotas melódicas entre a nota de partida e a nota-alvo, desenhadas em altura por tempo.');
     const rw = el('div', 'row'); c.appendChild(rw);
     const rw2 = el('div', 'row'); c.appendChild(rw2);
     const ro = el('div', 'readout'); c.appendChild(ro);
@@ -104,6 +104,14 @@ export default {
     rw2.appendChild(btn('trocar sentido', () => { const a = from; from = to; to = a; refresh(); }));
 
     refresh();
+
+    this._state = () => ({ de: from, para: to, modo: modeIdx, ac: chIdx, rota: sel });
+    this._restore = st => {
+      if (st.de) from = +st.de; if (st.para) to = +st.para;
+      if (st.modo != null) modeIdx = +st.modo; if (st.ac != null) chIdx = +st.ac;
+      if (st.rota != null) sel = +st.rota;
+      refresh();
+    };
 
     loop(() => {
       const { w, h } = cv.fit(), g = cv.ctx;
@@ -181,5 +189,7 @@ export default {
     quanto muda com uma alteração de duas notas.</p>
     <p><b>3.</b> Restrição de 20 minutos: escreve 8 compassos em que cada frase termina numa nota do acorde,
     alcançada sempre por uma rota diferente. Proibido repetir a mesma rota.</p>`));
-  }
+  },
+  state() { return this._state ? this._state() : {}; },
+  restore(st) { if (this._restore) this._restore(st); }
 };

@@ -13,7 +13,7 @@ export default {
   <p>Compositores não pensam "de Dó maior vou para Mi menor". Pensam <b>que voz se mexe e para onde</b>. O Tonnetz é o mapa desse pensamento: um retículo onde o eixo horizontal são 5ªs justas e o diagonal são 3ªs maiores. Cada triângulo é uma tríade, e triângulos que partilham um lado partilham <b>duas notas</b> — a passagem entre eles move uma única voz, por um ou dois semitons.</p>
   <p>Três movimentos geram tudo: <b>P</b> (paralelo: C↔Cm, move a 3ª), <b>L</b> (troca de sensível: C↔Em, move a fundamental), <b>R</b> (relativo: C↔Am, move a 5ª). Encadeia-os e chegas a qualquer acorde do sistema por passos mínimos — é a lógica por trás de Wagner, do Radiohead e das reharmonizações que soam "inevitáveis" sem serem funcionais.</p>`));
   const c=el('div','card'); r.appendChild(c);
-  const cv=canvas(c,380);
+  const cv=canvas(c, 380, 'Retículo triangular do Tonnetz com a tríade ativa realçada.');
   const rw=el('div','row'); c.appendChild(rw);
   const ro=el('div','readout'); c.appendChild(ro);
   let tri={root:0,q:'maj'}, prev=null, hi={x:0,y:0}, hist=[];

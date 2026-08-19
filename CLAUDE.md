@@ -69,18 +69,45 @@ depois de sair do módulo.
   força um oscilador simples (usado para demonstrar parciais puros).
 - O AudioContext só arranca depois de um clique do utilizador. Nunca tocar som ao carregar.
 
+## Idiomas e texto
+- Interface (navegação, botões, títulos, subtítulos) passa por `t(chave, fallback)` em
+  `src/core/i18n.js`. Ao criar um módulo, acrescentar `nav.<id>` e `title.<id>` ao dicionário EN.
+- O corpo de texto dos módulos está só em português. Quando o idioma é inglês e falta a chave
+  `body.<id>`, o router mostra um aviso e o texto original — nunca esconder conteúdo.
+- Entre pt-PT e pt-BR não há duas cópias: `adapt()` faz substituição por palavra inteira. Ao
+  escrever prosa nova, **preferir palavras que não mudem de género entre variantes**; quando não
+  for possível, acrescentar a forma com artigo ao dicionário `BR` (ver comentário no ficheiro).
+
+## Acessibilidade — regras que o teste verifica
+- Todo o `canvas()` leva um terceiro argumento com a **descrição textual da figura**. O smoke test
+  falha se algum canvas ficar com a descrição genérica.
+- Respeitar `REDUCED` (exportado de `dom.js`) em animações decorativas — rotações automáticas,
+  redesenhos contínuos. Indicadores de reprodução podem continuar.
+- Alvos de toque ≥44 px vêm do CSS em `@media (pointer:coarse)`; não usar `:hover` como única
+  forma de revelar informação.
+
+## Persistência
+`src/core/storage.js` tenta `localStorage` e cai para memória sem lançar — o app corre em
+contextos onde o armazenamento não existe. A via portátil de verdade é `exportJSON`/`importJSON`.
+Nunca assumir que os dados sobrevivem.
+
+## Microfone
+`src/core/mic.js` (McLeod Pitch Method) só arranca depois de um gesto explícito do utilizador, e
+o nó do analisador nunca é ligado à saída — se for, há realimentação. Usar sempre o valor de
+`clareza` como porta: abaixo de ~0.85 mostrar "sem sinal" em vez de números a saltar.
+
 ## Estado e próximos passos
-- **Feito:** v1 (todos os módulos base), Fase A (motor de áudio novo, gravidade tonal,
-  harmonógrafo) e Fase B (caminhos melódicos, hélice de alturas, fita de condução de vozes).
-  São 15 módulos.
+- **Feito:** v1 (módulos base), Fase A (motor de áudio, gravidade tonal, harmonógrafo),
+  Fase B (caminhos melódicos, hélice de alturas, fita de condução de vozes) e Fase C
+  (i18n com três idiomas, acessibilidade, telemóvel, permalinks com estado, exportar PNG).
+  Mais: repetição espaçada SM-2 no treino, entrada por microfone na gravidade e na hélice,
+  módulo de ritmo e módulo de curva de energia. São 17 módulos.
 - O plano completo está em `docs/PLANO-V2.md`. **Ler antes de propor trabalho novo.**
-- **Próximo (Fase C):** internacionalização (PT-BR/PT-PT/EN — extrair strings para um objeto
-  único antes que o texto cresça mais), primeiro ecrã sem jargão, adaptação a telemóvel (toque em
-  vez de hover, alvos ≥44 px), acessibilidade (paleta segura para daltonismo,
-  `prefers-reduced-motion`, teclado, descrição textual de cada figura), permalinks com estado e
-  exportação da figura em PNG.
-- **Depois (Fase D):** gerador de restrições, caderneta de esboços, exportar MIDI, analisador de
-  cifras. **Fase E:** toro do Tonnetz em WebGL, modo atrator generativo, morfose de escalas.
+- **Falta da Fase C:** traduzir o corpo de texto dos módulos para inglês (a infraestrutura está
+  pronta, é trabalho de escrita) e um primeiro ecrã sem jargão para quem nunca estudou música.
+- **Próximo (Fase D):** gerador de restrições, caderneta de esboços, exportar MIDI, analisador de
+  cifras. **Fase E:** modo atrator generativo, morfose de escalas.
+- Outras ideias, com prioridades e o que cortar, em `docs/IDEIAS.md`.
 
 ## Ordem dos módulos
 A ordem em `MODULES` (main.js) é pedagógica, não cronológica: os módulos da Fase B foram

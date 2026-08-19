@@ -35,7 +35,7 @@ export default {
     "ligado" ou "aos solavancos".</p>`));
 
     const c = el('div', 'card'); r.appendChild(c);
-    const cv = canvas(c, 420);
+    const cv = canvas(c, 420, 'Fitas das vozes ao longo da progressão, com voicing conduzido em cima e posição fundamental em baixo.');
     const rw = el('div', 'row'); c.appendChild(rw);
     const rw2 = el('div', 'row'); c.appendChild(rw2);
     const ro = el('div', 'readout'); c.appendChild(ro);

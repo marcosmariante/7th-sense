@@ -1,6 +1,7 @@
 import { el, btn, canvas, loop, onCleanup } from '../core/dom.js';
 import { now, mtof, chord, stopAll, glideVoice, pad } from '../core/audio.js';
 import { PC, fieldFor, pcDist } from '../core/theory.js';
+import { criarMicrofone } from '../core/mic.js';
 
 /**
  * Campo de gravidade tonal.
@@ -35,7 +36,7 @@ const force = (x, f) => -(potential(x + 0.02, f) - potential(x - 0.02, f)) / 0.0
 
 export default {
   id: 'gravidade',
-  nav: '11 · Gravidade tonal',
+  nav: '12 · Gravidade tonal',
   title: 'O campo de gravidade tonal',
   sub: 'Resolver não é uma regra de estilo — é cair.',
   build(r) {
@@ -48,13 +49,15 @@ export default {
     forma debaixo dela.</p>`));
 
     const c = el('div', 'card'); r.appendChild(c);
-    const cv = canvas(c, 400);
+    const cv = canvas(c, 400, 'Círculo cromático deformado pelo campo de gravidade do acorde ativo, com a partícula da melodia e o seu rasto.');
     const rw = el('div', 'row'); c.appendChild(rw);
     const rw2 = el('div', 'row'); c.appendChild(rw2);
     const ro = el('div', 'readout'); c.appendChild(ro);
 
     let ci = 0, x = 6.0, v = 0, dragging = false, trail = [], voice = null, padTimer = null;
     let sound = false;
+    const mic = criarMicrofone();
+    let micLigado = false, micInfo = null;
 
     const cbs = CHORDS.map((ch, i) => btn(ch.n, () => { ci = i; report(); }, i === 0 ? 'on' : ''));
     cbs.forEach(b => rw.appendChild(b));
@@ -69,6 +72,22 @@ export default {
     rw2.appendChild(soundBtn);
     rw2.appendChild(btn('soltar ao acaso', () => { x = Math.random() * 12; v = 0; trail = []; }));
     rw2.appendChild(btn('empurrar', () => { v += (Math.random() < 0.5 ? -1 : 1) * 7; }));
+
+    // Microfone: em vez de arrastares a partícula, cantas ou tocas — e a tua nota
+    // passa a ser a partícula, com o relevo do acorde por baixo.
+    const micBtn = btn('🎤 microfone', async () => {
+      if (micLigado) { mic.desligar(); micLigado = false; micBtn.classList.remove('on');
+        micBtn.textContent = '🎤 microfone'; micInfo = null; return; }
+      try {
+        await mic.ligar();
+        micLigado = true; micBtn.classList.add('on'); micBtn.textContent = '🎤 a ouvir-te';
+        if (!sound) startPad();
+      } catch (e) {
+        micInfo = 'sem acesso ao microfone — verifica a permissão do browser';
+      }
+    });
+    rw2.appendChild(micBtn);
+    onCleanup(() => { if (micLigado) mic.desligar(); });
 
     function startPad() {
       stopPad();
@@ -89,9 +108,17 @@ export default {
       const f = fieldFor(CHORDS[ci].root, CHORDS[ci].type);
       const nb = nearest(f);
       const pot = potential(x, f);
+      let extra = '';
+      if (micInfo) extra = ` · <span style="color:var(--hot)">${micInfo}</span>`;
+      else if (micLigado) {
+        const m = mic.ler();
+        extra = (m && m.hz > 0 && m.clareza > 0.85)
+          ? ` · <span style="color:var(--acc2)">🎤 ${m.hz.toFixed(1)} Hz · ${PC[((m.midi % 12) + 12) % 12]} ${m.cents > 0 ? '+' : ''}${m.cents} cents</span>`
+          : ' · <span style="color:var(--dim)">🎤 sem sinal claro</span>';
+      }
       ro.innerHTML = `acorde <b>${CHORDS[ci].n}</b> · partícula em <b>${PC[Math.round(x) % 12]}</b>` +
         ` (${x.toFixed(2)}) · energia potencial <b>${pot.toFixed(2)}</b>` +
-        ` · atrator mais próximo: <b>${PC[nb.p]}</b> (${nb.k}, a ${nb.d.toFixed(2)} semitons)`;
+        ` · atrator mais próximo: <b>${PC[nb.p]}</b> (${nb.k}, a ${nb.d.toFixed(2)} semitons)` + extra;
     }
     report();
 
@@ -113,7 +140,16 @@ export default {
     loop(t => {
       const dt = Math.min(0.05, t - lastT || 0.016); lastT = t;
       const f = fieldFor(CHORDS[ci].root, CHORDS[ci].type);
-      if (!dragging) {
+      let doMic = null;
+      if (micLigado) {
+        doMic = mic.ler();
+        if (doMic && doMic.hz > 0 && doMic.clareza > 0.85) {
+          x = ((doMic.midiF % 12) + 12) % 12;   // a altura cantada vira posição no círculo
+          v = 0;
+          trail.push(x); if (trail.length > 90) trail.shift();
+        }
+      }
+      if (!dragging && !micLigado) {
         v += force(x, f) * dt * 9;
         v *= 0.955;                      // atrito: sem ele a partícula orbita para sempre
         x += v * dt;
@@ -188,7 +224,7 @@ export default {
       g.beginPath(); g.arc(P.x, P.y, 6.5, 0, 7); g.fillStyle = '#fff2dc'; g.fill();
 
       g.fillStyle = '#6c7787'; g.font = '11px ui-monospace,monospace';
-      g.fillText('arrasta a partícula e solta', 14, 22);
+      g.fillText(micLigado ? 'canta ou toca — a tua nota é a partícula' : 'arrasta a partícula e solta', 14, 22);
     });
 
     c.appendChild(el('div', 'legend', `<span><i class="sw" style="background:#7fc98a"></i>nota do acorde (poço fundo)</span>

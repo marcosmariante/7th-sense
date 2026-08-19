@@ -75,3 +75,60 @@ td.m{font-family:var(--mono);font-size:12.5px}
 .score{font-family:var(--mono);font-size:13px;color:var(--acc2)}
 .big{font-size:15px}
 hr.sep{border:0;border-top:1px solid var(--line);margin:34px 0}
+
+/* ===== Fase C: acessibilidade, toque e idioma ===== */
+
+/* Seletor de idioma na barra lateral */
+.langsel{display:flex;align-items:center;gap:8px;padding:10px 20px 14px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.langsel select{flex:1;min-width:0}
+
+/* Barra de ferramentas do módulo */
+.toolbar{margin:0 0 18px}
+.toolbar button.b{font-size:12px;padding:5px 10px}
+
+/* Aviso de tradução em falta */
+.aviso{border-left:3px solid var(--acc3);background:#b98be012;border-radius:0 8px 8px 0;
+  padding:10px 14px;margin:0 0 18px;font-size:13px;color:var(--dim)}
+
+/* Foco visível — navegação por teclado */
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+button.b:focus-visible,.navbtn:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* Área de toque mínima em ecrãs sem rato */
+@media (pointer:coarse){
+  button.b{min-height:44px;padding:10px 15px;font-size:14px}
+  .navbtn{min-height:44px;font-size:15px}
+  .cell{height:26px}
+  select{min-height:44px}
+  input[type=range]{height:40px}
+}
+
+/* Telemóvel */
+@media(max-width:640px){
+  html,body{font-size:16px}
+  #main{padding:20px 14px 72px}
+  h2.mtitle{font-size:22px}
+  .card{padding:12px;border-radius:8px}
+  .row{gap:6px}
+  table{font-size:12.5px}
+  th,td{padding:5px 6px}
+  .legend{font-size:11px}
+  #side{max-height:46vh;overflow-y:auto}
+}
+
+/* Menos animação: o utilizador pediu-o no sistema operativo */
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important}
+}
+
+/* Alto contraste */
+@media (prefers-contrast: more){
+  :root{--dim:#b9c3d0;--line:#3a4553}
+}
+
+/* Impressão: figuras em papel */
+@media print{
+  #side,.toolbar,.row{display:none !important}
+  body,#main{background:#fff;color:#000}
+  .card{border-color:#ccc}
+}
